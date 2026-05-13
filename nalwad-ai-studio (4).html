@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nalwad AI Studio | AI & Web Solutions · Bengaluru</title>
+<meta name="description" content="Nalwad AI Studio builds cutting-edge websites, AI agents, automations and chatbots that transform how businesses operate — 24/7, on autopilot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080808;
+  --bg2:#0d0d0d;
+  --fg:#e8e4dc;
+  --muted:rgba(232,228,220,0.38);
+  --accent:#ff5c00;
+  --accent2:#ffc84a;
+  --border:rgba(232,228,220,0.08);
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Syne',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--fg);
+  cursor:none;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* CURSOR */
+#cur-dot{position:fixed;width:6px;height:6px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;left:0;top:0;transform:translate(-50%,-50%);}
+#cur-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(232,228,220,.35);border-radius:50%;pointer-events:none;z-index:9998;left:0;top:0;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s;}
+.hovering #cur-ring{width:54px;height:54px;border-color:var(--accent);}
+
+/* PROGRESS BAR */
+#pbar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:700;transition:width .5s ease;width:0%;}
+
+/* HEADER */
+header{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1.8rem 3rem;}
+.logo{font-family:var(--sans);font-size:.8rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--fg);text-decoration:none;}
+.logo em{color:var(--accent);font-style:normal;}
+.nav-right{display:flex;align-items:center;gap:2rem;}
+.nav-lnk{font-family:var(--mono);font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s;cursor:none;}
+.nav-lnk:hover{color:var(--fg);}
+.nav-btn{font-family:var(--mono);font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--fg);text-decoration:none;border:1px solid rgba(232,228,220,.2);padding:.5rem 1.2rem;transition:all .2s;cursor:none;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.sound-tog{background:none;border:none;cursor:none;display:flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.58rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);transition:color .2s;}
+.sound-tog:hover{color:var(--fg);}
+.sbars{display:flex;align-items:flex-end;gap:2px;height:14px;}
+.sbar{width:2px;background:currentColor;border-radius:1px;animation:sb .7s ease-in-out infinite alternate;}
+.sbar:nth-child(1){height:4px;animation-delay:0s}
+.sbar:nth-child(2){height:10px;animation-delay:.15s}
+.sbar:nth-child(3){height:6px;animation-delay:.3s}
+.sbar:nth-child(4){height:12px;animation-delay:.45s}
+@keyframes sb{0%{transform:scaleY(.25)}100%{transform:scaleY(1)}}
+.sound-tog.muted .sbar{animation:none;transform:scaleY(.2);opacity:.25}
+
+/* NAV DOTS */
+#ndots{position:fixed;right:2rem;top:50%;transform:translateY(-50%);z-index:400;display:flex;flex-direction:column;gap:.75rem;}
+.nd{width:5px;height:5px;border-radius:50%;background:rgba(232,228,220,.15);cursor:none;transition:background .3s,transform .3s;}
+.nd.on{background:var(--accent);transform:scale(1.8);}
+
+/* SCROLL CONTAINER */
+#sw{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;}
+#sw::-webkit-scrollbar{display:none}
+#sw{-ms-overflow-style:none;scrollbar-width:none}
+
+/* PANELS */
+.panel{height:100vh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:2rem 3rem 3.5rem;overflow:hidden;}
+
+/* SEC NUM label */
+.sn{position:absolute;left:3rem;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:.58rem;letter-spacing:3px;color:rgba(232,228,220,.15);writing-mode:vertical-rl;}
+
+/* SCROLL HINT */
+.sh{position:absolute;right:3rem;bottom:3rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;}
+.sh span{font-family:var(--mono);font-size:.52rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);}
+.shline{width:1px;height:38px;background:linear-gradient(180deg,var(--accent),transparent);animation:shp 2s ease-in-out infinite;}
+@keyframes shp{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* REVEAL */
+.rv0{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease;}
+.rv0.in{opacity:1;transform:translateY(0);}
+.rv0.d1{transition-delay:.12s}
+.rv0.d2{transition-delay:.24s}
+.rv0.d3{transition-delay:.36s}
+.rv0.d4{transition-delay:.48s}
+
+/* ─── HERO ─── */
+#p0{background:var(--bg);justify-content:center;}
+#hc{position:absolute;inset:0;z-index:0;pointer-events:none;}
+.hcont{position:relative;z-index:2;}
+.hey{font-family:var(--mono);font-size:.6rem;letter-spacing:5px;text-transform:uppercase;color:var(--accent);margin-bottom:2.5rem;display:flex;align-items:center;gap:1rem;opacity:0;animation:fu .8s .3s forwards;}
+.hey::before{content:'';width:28px;height:1px;background:var(--accent);}
+.hh1{font-family:var(--serif);font-size:clamp(3.8rem,8vw,10rem);font-weight:900;line-height:.93;letter-spacing:-3px;margin-bottom:3rem;}
+.hh1 .l1{display:block;opacity:0;animation:fu .9s .5s forwards;}
+.hh1 .l2{display:block;font-style:italic;-webkit-text-stroke:1px var(--fg);-webkit-text-fill-color:transparent;opacity:0;animation:fu .9s .7s forwards;}
+.hh1 .l3{display:block;background:linear-gradient(90deg,var(--accent) 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;opacity:0;animation:fu .9s .9s forwards;}
+.hbot{display:flex;align-items:flex-end;justify-content:space-between;opacity:0;animation:fu .8s 1.1s forwards;}
+.hsub{font-size:.98rem;color:var(--muted);line-height:1.85;max-width:400px;font-weight:400;}
+.hstats{display:flex;gap:2.5rem;}
+.hsn{font-family:var(--serif);font-size:2.6rem;font-weight:900;color:var(--fg);line-height:1;}
+.hsl{font-family:var(--mono);font-size:.56rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+@keyframes fu{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── MANIFESTO ─── */
+#p1{background:var(--bg2);border-top:1px solid var(--border);}
+.mfd{position:relative;z-index:2;}
+.mtag{font-family:var(--mono);font-size:.6rem;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:2.5rem;}
+.mtag em{color:var(--accent);font-style:normal;}
+.mh2{font-family:var(--serif);font-size:clamp(3rem,7vw,8rem);font-weight:900;line-height:.92;letter-spacing:-3px;color:var(--fg);margin-bottom:3rem;}
+.mh2 .outline{display:block;-webkit-text-stroke:1px rgba(232,228,220,.2);-webkit-text-fill-color:transparent;}
+.mbody{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;}
+.mtxt{font-size:.95rem;color:var(--muted);line-height:1.9;max-width:480px;font-weight:400;}
+.mqt{font-family:var(--serif);font-size:clamp(1.2rem,2vw,1.8rem);font-style:italic;color:var(--fg);line-height:1.45;border-left:2px solid var(--accent);padding-left:1.5rem;}
+
+/* ─── SERVICES ─── */
+#p2{background:var(--bg);justify-content:center;padding-top:6rem;}
+.shdr{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:1.2rem;margin-bottom:0;}
+.stit{font-family:var(--serif);font-size:clamp(2rem,4vw,4.5rem);font-weight:900;letter-spacing:-1px;color:var(--fg);}
+.stit em{font-style:italic;color:var(--accent);}
+.scnt{font-family:var(--mono);font-size:.58rem;letter-spacing:3px;color:var(--muted);}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-top:none;}
+.si{padding:1.5rem 1.8rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;overflow:hidden;transition:background .35s;}
+.si:nth-child(3n){border-right:none;}
+.si:nth-child(4),.si:nth-child(5),.si:nth-child(6){border-bottom:none;}
+.si::after{content:'';position:absolute;bottom:0;left:0;right:0;height:0;background:var(--accent);transition:height .35s ease;z-index:0;}
+.si:hover::after{height:100%;}
+.si>*{position:relative;z-index:1;}
+.si:hover .sinn,.si:hover .siic,.si:hover .sitl,.si:hover .sidesc,.si:hover .sitag{color:#080808!important;}
+.sinn{position:absolute;top:1.2rem;right:1.5rem;font-family:var(--mono);font-size:.56rem;color:rgba(232,228,220,.1);letter-spacing:1px;z-index:1;transition:color .3s;}
+.siic{font-size:1.6rem;margin-bottom:.8rem;display:block;transition:all .3s;}
+.sitl{font-family:var(--sans);font-size:.9rem;font-weight:700;color:var(--fg);margin-bottom:.4rem;transition:color .3s;}
+.sidesc{font-size:.76rem;color:var(--muted);line-height:1.6;transition:color .3s;}
+.sitag{display:inline-block;margin-top:.75rem;font-family:var(--mono);font-size:.54rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);transition:color .3s;}
+
+/* ─── ABOUT ─── */
+#p3{background:var(--bg2);justify-content:center;}
+.awrap{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;}
+.aeye{font-family:var(--mono);font-size:.58rem;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:1.5rem;display:flex;align-items:center;gap:.8rem;}
+.aeye::after{content:'';width:28px;height:1px;background:rgba(232,228,220,.2);}
+.ah2{font-family:var(--serif);font-size:clamp(2.5rem,5vw,5.5rem);font-weight:900;line-height:.95;letter-spacing:-2px;color:var(--fg);margin-bottom:2rem;}
+.ah2 em{font-style:italic;color:var(--accent);}
+.atxt{font-size:.9rem;color:var(--muted);line-height:1.9;margin-bottom:1.2rem;font-weight:400;}
+.frow{display:flex;align-items:center;gap:1.2rem;margin-top:2rem;padding:1.2rem;border:1px solid var(--border);}
+.fav{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:.95rem;font-weight:900;color:#080808;flex-shrink:0;}
+.fnm{font-family:var(--sans);font-size:.88rem;font-weight:700;color:var(--fg);}
+.frl{font-family:var(--mono);font-size:.56rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-top:3px;}
+.amets{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
+.amc{background:var(--bg2);padding:2rem;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:120px;}
+.amcn{font-family:var(--serif);font-size:3.2rem;font-weight:900;color:var(--fg);line-height:1;}
+.amcl{font-family:var(--mono);font-size:.56rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:5px;}
+
+/* ─── PROCESS ─── */
+#p4{background:var(--bg);justify-content:center;}
+.phdr{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:1.2rem;margin-bottom:2.5rem;}
+.ptit{font-family:var(--serif);font-size:clamp(2rem,4vw,4.5rem);font-weight:900;letter-spacing:-1px;color:var(--fg);}
+.ptit em{font-style:italic;color:var(--accent);}
+.psteps{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);}
+.ps{padding:2rem 1.8rem;border-right:1px solid var(--border);position:relative;transition:background .3s;}
+.ps:last-child{border-right:none;}
+.ps:hover{background:rgba(255,92,0,.05);}
+.psarr{position:absolute;top:1.8rem;right:1.5rem;font-size:.7rem;color:var(--accent);opacity:.4;}
+.psn{font-family:var(--serif);font-size:4rem;font-weight:900;color:rgba(232,228,220,.04);line-height:1;margin-bottom:1rem;}
+.pstl{font-family:var(--sans);font-size:.92rem;font-weight:700;color:var(--fg);margin-bottom:.5rem;}
+.psdesc{font-size:.78rem;color:var(--muted);line-height:1.7;}
+
+/* ─── PRICING ─── */
+#p5{background:var(--bg2);justify-content:center;padding-top:6rem;}
+.prchdr{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:1.2rem;margin-bottom:2rem;}
+.prctit{font-family:var(--serif);font-size:clamp(2rem,4vw,4.5rem);font-weight:900;letter-spacing:-1px;color:var(--fg);}
+.prctit em{font-style:italic;color:var(--accent);}
+.pcards{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);}
+.pc{padding:2rem 1.8rem;border-right:1px solid var(--border);position:relative;transition:background .3s;}
+.pc:last-child{border-right:none;}
+.pc.feat{background:rgba(255,92,0,.07);border-color:rgba(255,92,0,.2);}
+.pcbdg{display:inline-block;font-family:var(--mono);font-size:.54rem;letter-spacing:2px;text-transform:uppercase;background:var(--accent);color:#080808;padding:.25rem .7rem;margin-bottom:1rem;}
+.pctier{font-family:var(--mono);font-size:.58rem;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:.8rem;}
+.pcamt{font-family:var(--serif);font-size:clamp(1.8rem,3vw,3rem);font-weight:900;color:var(--fg);line-height:1;margin-bottom:.3rem;}
+.pconw{font-size:.72rem;color:var(--muted);margin-bottom:.5rem;}
+.pcdesc{font-size:.76rem;color:var(--muted);margin-bottom:1rem;line-height:1.6;}
+.pchr{border:none;border-top:1px solid var(--border);margin:1rem 0;}
+.pclist{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.5rem;}
+.pclist li{font-size:.78rem;color:var(--muted);display:flex;align-items:flex-start;gap:.6rem;}
+.pclist li::before{content:'→';color:var(--accent);font-size:.68rem;flex-shrink:0;margin-top:1px;}
+.pcbtn{display:block;text-align:center;padding:.7rem;font-family:var(--mono);font-size:.58rem;letter-spacing:2px;text-transform:uppercase;text-decoration:none;border:1px solid rgba(232,228,220,.18);color:var(--fg);transition:all .2s;}
+.pcbtn:hover,.pc.feat .pcbtn{background:var(--accent);border-color:var(--accent);color:#080808;}
+
+/* ─── REVIEWS ─── */
+#p6{background:var(--bg);justify-content:center;}
+.rvhdr{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:1.2rem;margin-bottom:2rem;}
+.rvtit{font-family:var(--serif);font-size:clamp(2rem,4vw,4.5rem);font-weight:900;letter-spacing:-1px;color:var(--fg);}
+.rvtit em{font-style:italic;color:var(--accent);}
+.rvgrid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);}
+.rvc{padding:2rem 1.8rem;border-right:1px solid var(--border);position:relative;transition:background .3s;}
+.rvc:last-child{border-right:none;}
+.rvc:hover{background:rgba(255,92,0,.04);}
+.rvq{font-family:var(--serif);font-size:2.5rem;color:var(--accent);opacity:.2;line-height:.8;margin-bottom:.8rem;}
+.rvst{color:var(--accent2);font-size:.72rem;letter-spacing:3px;margin-bottom:.7rem;}
+.rvtxt{font-size:.8rem;color:var(--muted);line-height:1.8;margin-bottom:1.2rem;font-weight:400;}
+.rvnm{font-family:var(--sans);font-size:.86rem;font-weight:700;color:var(--fg);}
+.rvsub{font-family:var(--mono);font-size:.56rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-top:3px;}
+
+/* ─── CTA ─── */
+#p7{background:var(--bg2);justify-content:center;align-items:center;text-align:center;}
+.ctabg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:clamp(6rem,20vw,20rem);font-weight:900;color:rgba(255,92,0,.025);pointer-events:none;letter-spacing:-8px;user-select:none;white-space:nowrap;}
+.ctacont{position:relative;z-index:2;max-width:650px;}
+.ctaeye{font-family:var(--mono);font-size:.58rem;letter-spacing:5px;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;}
+.ctah2{font-family:var(--serif);font-size:clamp(3rem,6vw,7rem);font-weight:900;line-height:.93;letter-spacing:-2px;color:var(--fg);margin-bottom:1.8rem;}
+.ctah2 em{font-style:italic;color:var(--accent);}
+.ctasub{font-size:.95rem;color:var(--muted);line-height:1.85;max-width:460px;margin:0 auto 2.5rem;font-weight:400;}
+.ctabts{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-bottom:2.5rem;}
+.cbf{background:var(--accent);color:#080808;padding:.85rem 2rem;text-decoration:none;font-family:var(--mono);font-size:.62rem;letter-spacing:2px;text-transform:uppercase;transition:opacity .2s;}
+.cbf:hover{opacity:.82;}
+.cbo{border:1px solid rgba(232,228,220,.18);color:var(--muted);padding:.85rem 2rem;text-decoration:none;font-family:var(--mono);font-size:.62rem;letter-spacing:2px;text-transform:uppercase;transition:all .2s;}
+.cbo:hover{border-color:var(--fg);color:var(--fg);}
+.ctacts{display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;}
+.ci{display:flex;align-items:center;gap:.5rem;font-size:.76rem;color:var(--muted);text-decoration:none;transition:color .2s;}
+.ci:hover{color:var(--fg);}
+
+/* ─── FOOTER ─── */
+footer{background:#040404;border-top:1px solid var(--border);padding:2rem 3rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;scroll-snap-align:start;}
+.ftl{font-family:var(--sans);font-size:.78rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(232,228,220,.35);}
+.ftl em{color:var(--accent);font-style:normal;}
+.ftlks{display:flex;gap:2rem;}
+.ftlks a{font-family:var(--mono);font-size:.56rem;letter-spacing:2px;text-transform:uppercase;color:rgba(232,228,220,.22);text-decoration:none;transition:color .2s;}
+.ftlks a:hover{color:var(--accent);}
+.ftc{font-family:var(--mono);font-size:.56rem;letter-spacing:1px;color:rgba(232,228,220,.15);}
+
+/* NOISE */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");pointer-events:none;z-index:990;opacity:.35;}
+
+/* TILT helper */
+.tiltable{transform-style:preserve-3d;will-change:transform;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  header{padding:1.2rem 1.5rem;}
+  .nav-lnk{display:none;}
+  .panel{padding:1.5rem 1.5rem 2.5rem;}
+  #ndots{display:none;}
+  .hh1{font-size:clamp(3rem,10vw,5rem);}
+  .hbot{flex-direction:column;gap:2rem;align-items:flex-start;}
+  .mbody,.awrap{grid-template-columns:1fr;gap:2rem;}
+  .sgrid,.pcards,.rvgrid,.psteps{grid-template-columns:1fr 1fr;}
+  .si:nth-child(2n),.pc:nth-child(2n),.rvc:nth-child(2n){border-right:none;}
+  .si:nth-child(3){border-right:1px solid var(--border);}
+  .amets{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:580px){
+  .sgrid,.pcards,.rvgrid,.psteps{grid-template-columns:1fr;}
+  .si,.pc,.rvc,.ps{border-right:none!important;border-bottom:1px solid var(--border);}
+  .hstats{gap:1.5rem;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+<div id="pbar"></div>
+
+<!-- NAV DOTS -->
+<div id="ndots">
+  <div class="nd on" data-i="0"></div>
+  <div class="nd" data-i="1"></div>
+  <div class="nd" data-i="2"></div>
+  <div class="nd" data-i="3"></div>
+  <div class="nd" data-i="4"></div>
+  <div class="nd" data-i="5"></div>
+  <div class="nd" data-i="6"></div>
+  <div class="nd" data-i="7"></div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <a href="#" class="logo">Nalwad <em>AI</em> Studio</a>
+  <div class="nav-right">
+    <a href="#" class="nav-lnk" data-go="2">Services</a>
+    <a href="#" class="nav-lnk" data-go="3">About</a>
+    <a href="#" class="nav-lnk" data-go="5">Pricing</a>
+    <a href="#" class="nav-lnk" data-go="6">Reviews</a>
+    <button class="sound-tog" id="sTog">
+      <span class="sbars"><span class="sbar"></span><span class="sbar"></span><span class="sbar"></span><span class="sbar"></span></span>
+      <span id="sLbl">SOUND</span>
+    </button>
+    <a href="tel:+919482889110" class="nav-btn">Contact</a>
+  </div>
+</header>
+
+<div id="sw">
+
+<!-- ── HERO ── -->
+<section class="panel" id="p0">
+  <canvas id="hc" style="position:absolute;inset:0;z-index:0;pointer-events:none;width:100%;height:100%;"></canvas>
+  <div class="hcont">
+    <div class="hey">AI-Powered Digital Solutions · Bengaluru</div>
+    <h1 class="hh1">
+      <span class="l1">Build Smarter.</span>
+      <span class="l2">Grow Faster.</span>
+      <span class="l3">With AI.</span>
+    </h1>
+    <div class="hbot">
+      <p class="hsub">We craft cutting-edge websites, AI agents, automations & chatbots that transform how your business operates — 24/7, on autopilot.</p>
+      <div class="hstats">
+        <div><div class="hsn" data-target="15" data-suf="+">15+</div><div class="hsl">Websites Deployed</div></div>
+        <div><div class="hsn" data-target="100" data-suf="%">100%</div><div class="hsl">Client Satisfaction</div></div>
+        <div><div class="hsn">24/7</div><div class="hsl">AI Support</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sh"><span>Scroll</span><div class="shline"></div></div>
+</section>
+
+<!-- ── MANIFESTO ── -->
+<section class="panel" id="p1">
+  <div class="mfd">
+    <div class="mtag rv0"><em>//01</em>&nbsp;&nbsp;Manifesto</div>
+    <h2 class="mh2 rv0 d1">
+      AI-First<br>
+      <span class="outline">permanent</span>
+      advantage
+    </h2>
+    <div class="mbody">
+      <p class="mtxt rv0 d2">Nalwad AI Studio is a Bengaluru-based studio at the intersection of intelligent web design and AI engineering. We believe every business deserves access to technology that once only existed for giants. We don't build websites — we build growth engines that work while you sleep. No shortcuts. No fluff. Just results.</p>
+      <blockquote class="mqt rv0 d3">"The businesses that embrace AI today won't just compete tomorrow — they'll define the rules everyone else follows."</blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ── -->
+<section class="panel" id="p2">
+  <div style="width:100%">
+    <div class="shdr rv0" style="margin-bottom:0;">
+      <h2 class="stit">What We <em>Build</em></h2>
+      <span class="scnt">//02&nbsp;&nbsp;Services · 06</span>
+    </div>
+    <div class="sgrid">
+      <div class="si tiltable rv0 d1">
+        <span class="sinn">01</span>
+        <span class="siic">🚀</span>
+        <div class="sitl">Landing Pages</div>
+        <p class="sidesc">High-converting, blazing-fast pages designed to turn visitors into customers. SEO-optimised, mobile-perfect from day one.</p>
+        <span class="sitag">Conversion Focused</span>
+      </div>
+      <div class="si tiltable rv0 d2">
+        <span class="sinn">02</span>
+        <span class="siic">🌐</span>
+        <div class="sitl">Business Websites</div>
+        <p class="sidesc">Full professional websites for small businesses and startups. World-class design, fast loading, built to grow.</p>
+        <span class="sitag">Professional Grade</span>
+      </div>
+      <div class="si tiltable rv0 d3">
+        <span class="sinn">03</span>
+        <span class="siic">⚡</span>
+        <div class="sitl">AI Automations</div>
+        <p class="sidesc">Automate repetitive tasks and workflows with intelligent AI systems. Save 10+ hours every single week.</p>
+        <span class="sitag">Save 10+ hrs/week</span>
+      </div>
+      <div class="si tiltable rv0 d1">
+        <span class="sinn">04</span>
+        <span class="siic">🤖</span>
+        <div class="sitl">AI Agents</div>
+        <p class="sidesc">Custom AI agents that work 24/7 — handling tasks, research, data processing, and complex workflows autonomously.</p>
+        <span class="sitag">Always On</span>
+      </div>
+      <div class="si tiltable rv0 d2">
+        <span class="sinn">05</span>
+        <span class="siic">💬</span>
+        <div class="sitl">AI Chatbots</div>
+        <p class="sidesc">Intelligent chatbots trained on your business data. Handle queries, bookings, and support without extra staff.</p>
+        <span class="sitag">24/7 Support</span>
+      </div>
+      <div class="si tiltable rv0 d3">
+        <span class="sinn">✦</span>
+        <span class="siic">🎯</span>
+        <div class="sitl">Custom AI Solutions</div>
+        <p class="sidesc">Unique problems deserve unique solutions. Data pipelines, intelligent dashboards, bespoke AI from scratch.</p>
+        <span class="sitag">Bespoke</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section class="panel" id="p3">
+  <div class="awrap" style="width:100%">
+    <div>
+      <div class="aeye rv0">//03&nbsp;&nbsp;Who We Are</div>
+      <h2 class="ah2 rv0 d1">Meet the<br><em>Founder</em></h2>
+      <p class="atxt rv0 d2">Nalwad AI Studio is a Bengaluru-based digital studio specialising in AI-powered web solutions. We help businesses of all sizes establish a powerful online presence and leverage AI to automate, grow, and compete at the highest level.</p>
+      <p class="atxt rv0 d3">Every project we take on is built with precision, creativity, and a deep understanding of both technology and business needs. We don't just build websites — we build growth engines.</p>
+      <div class="frow rv0 d4">
+        <div class="fav">KN</div>
+        <div>
+          <div class="fnm">Kotresh Nalwad</div>
+          <div class="frl">Founder & CEO · AI Engineer</div>
+        </div>
+      </div>
+    </div>
+    <div class="amets rv0 d2">
+      <div class="amc"><div class="amcn">15+</div><div class="amcl">Sites Deployed</div></div>
+      <div class="amc"><div class="amcn">5+</div><div class="amcl">AI Projects</div></div>
+      <div class="amc"><div class="amcn">100%</div><div class="amcl">On-Time Delivery</div></div>
+      <div class="amc"><div class="amcn">24/7</div><div class="amcl">Post-Launch Support</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROCESS ── -->
+<section class="panel" id="p4">
+  <div style="width:100%">
+    <div class="phdr rv0">
+      <h2 class="ptit">Our <em>Process</em></h2>
+      <span class="scnt">//04&nbsp;&nbsp;How It Works · 04 Steps</span>
+    </div>
+    <div class="psteps">
+      <div class="ps rv0 d1"><div class="psarr">→</div><div class="psn">01</div><div class="pstl">Discovery</div><p class="psdesc">We understand your business, goals, and what success looks like for you. Deep discovery, no assumptions.</p></div>
+      <div class="ps rv0 d2"><div class="psarr">→</div><div class="psn">02</div><div class="pstl">Strategy</div><p class="psdesc">We map the ideal solution — tech stack, design direction, AI integration points. Clarity before code.</p></div>
+      <div class="ps rv0 d3"><div class="psarr">→</div><div class="psn">03</div><div class="pstl">Build</div><p class="psdesc">We design and develop with speed and precision. You see progress daily. No black boxes, no surprises.</p></div>
+      <div class="ps rv0 d4"><div class="psn">04</div><div class="pstl">Launch</div><p class="psdesc">We deploy, test, and hand over — with full support, training, and 30-day post-launch coverage included.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ── -->
+<section class="panel" id="p5">
+  <div style="width:100%">
+    <div class="prchdr rv0">
+      <h2 class="prctit">Transparent <em>Pricing</em></h2>
+      <span class="scnt">//05&nbsp;&nbsp;Investment · No Hidden Fees</span>
+    </div>
+    <div class="pcards">
+      <div class="pc rv0 d1">
+        <div class="pctier">Starter</div>
+        <div class="pcamt">₹11,999</div>
+        <div class="pconw">onwards</div>
+        <div class="pcdesc">Perfect for small businesses going online</div>
+        <hr class="pchr">
+        <ul class="pclist">
+          <li>Single-page Landing Website</li>
+          <li>Mobile Responsive Design</li>
+          <li>WhatsApp & Call Button</li>
+          <li>Google Maps Integration</li>
+          <li>Delivered in 5–7 Days</li>
+        </ul>
+        <a href="https://wa.me/919482889110" class="pcbtn">Get Started</a>
+      </div>
+      <div class="pc feat rv0 d2">
+        <div class="pcbdg">Recommended</div>
+        <div class="pctier">Growth</div>
+        <div class="pcamt">₹19,999</div>
+        <div class="pconw">onwards</div>
+        <div class="pcdesc">Full website + AI chatbot integration</div>
+        <hr class="pchr">
+        <ul class="pclist">
+          <li>Multi-page Business Website</li>
+          <li>AI Chatbot Integration</li>
+          <li>Contact Form + WhatsApp</li>
+          <li>SEO Optimised</li>
+          <li>Google Analytics Setup</li>
+          <li>30-day Free Support</li>
+        </ul>
+        <a href="https://wa.me/919482889110" class="pcbtn">Get Started</a>
+      </div>
+      <div class="pc rv0 d3">
+        <div class="pctier">Enterprise AI</div>
+        <div class="pcamt" style="font-size:2rem">Custom</div>
+        <div class="pconw">pricing</div>
+        <div class="pcdesc">AI agents, automations & full-scale solutions</div>
+        <hr class="pchr">
+        <ul class="pclist">
+          <li>Custom AI Agent Development</li>
+          <li>Business Process Automation</li>
+          <li>Advanced AI Chatbot</li>
+          <li>CRM & Tool Integrations</li>
+          <li>Dedicated Project Manager</li>
+          <li>Ongoing AI Maintenance</li>
+        </ul>
+        <a href="https://wa.me/919482889110" class="pcbtn">Let's Talk</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── REVIEWS ── -->
+<section class="panel" id="p6">
+  <div style="width:100%">
+    <div class="rvhdr rv0">
+      <h2 class="rvtit">Client <em>Love</em></h2>
+      <span class="scnt">//06&nbsp;&nbsp;Testimonials · 03</span>
+    </div>
+    <div class="rvgrid">
+      <div class="rvc rv0 d1">
+        <div class="rvq">"</div>
+        <div class="rvst">★★★★★</div>
+        <p class="rvtxt">Kotresh built our salon website in just 5 days. It looks absolutely premium and our bookings have increased since launch. The AI chatbot handles customer queries while we sleep!</p>
+        <div class="rvnm">Priya Sharma</div>
+        <div class="rvsub">Salon Owner · Bengaluru</div>
+      </div>
+      <div class="rvc rv0 d2">
+        <div class="rvq">"</div>
+        <div class="rvst">★★★★★</div>
+        <p class="rvtxt">The automation he built for our restaurant saves us 3 hours daily. Orders, confirmations, and follow-ups all happen automatically. Nalwad AI Studio is the real deal!</p>
+        <div class="rvnm">Ravi Kumar</div>
+        <div class="rvsub">Restaurant Owner · Mysuru</div>
+      </div>
+      <div class="rvc rv0 d3">
+        <div class="rvq">"</div>
+        <div class="rvst">★★★★★</div>
+        <p class="rvtxt">Got a landing page for our coaching centre — professional, fast-loading, and converts perfectly. Transparent pricing, on-time delivery, and excellent communication throughout.</p>
+        <div class="rvnm">Deepa Reddy</div>
+        <div class="rvsub">Coaching Centre · Hubli</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="panel" id="p7">
+  <div class="ctabg">AI</div>
+  <div class="ctacont">
+    <div class="ctaeye rv0">// Ready to Begin?</div>
+    <h2 class="ctah2 rv0 d1">Let's Build<br>Something<br><em>Extraordinary</em></h2>
+    <p class="ctasub rv0 d2">Free consultation, no commitment required. Let's talk about your project and how AI can transform your business.</p>
+    <div class="ctabts rv0 d3">
+      <a href="https://wa.me/919482889110" class="cbf">💬 WhatsApp Now</a>
+      <a href="mailto:nalwadkotresh456@gmail.com" class="cbo">📧 Send an Email</a>
+    </div>
+    <div class="ctacts rv0 d4">
+      <a href="tel:+919482889110" class="ci">📞 +91 94828 89110</a>
+      <a href="mailto:nalwadkotresh456@gmail.com" class="ci">✉️ nalwadkotresh456@gmail.com</a>
+      <span class="ci">📍 Bengaluru, Karnataka</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ftl">Nalwad <em>AI</em> Studio</div>
+  <div class="ftlks">
+    <a href="mailto:nalwadkotresh456@gmail.com">Email</a>
+    <a href="https://wa.me/919482889110">WhatsApp</a>
+    <a href="tel:+919482889110">+91 94828 89110</a>
+  </div>
+  <div class="ftc">© 2025 Nalwad AI Studio · Built by Kotresh Nalwad</div>
+</footer>
+
+</div><!-- /sw -->
+
+<script>
+/* ── CURSOR ── */
+const dot=document.getElementById('cur-dot'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+(function ar(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ar);})();
+document.querySelectorAll('a,button,.si,.pc,.rvc,.ps,.amc').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hovering'));
+});
+
+/* ── HERO CANVAS ── */
+(()=>{
+  const c=document.getElementById('hc'),ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function rsz(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight;}
+  rsz();new ResizeObserver(rsz).observe(c);
+  for(let i=0;i<80;i++) pts.push({x:Math.random()*2000,y:Math.random()*1000,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.4+.3,a:Math.random()*.4+.08});
+  let pmx=500,pmy=400;
+  document.addEventListener('mousemove',e=>{pmx=e.clientX;pmy=e.clientY;});
+  function draw(){
+    c.width=W;// clear
+    for(let i=0;i<pts.length;i++){
+      const a=pts[i];
+      for(let j=i+1;j<pts.length;j++){
+        const b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<130){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(255,92,0,${.06*(1-d/130)})`;ctx.lineWidth=.5;ctx.stroke();}
+      }
+      ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI*2);ctx.fillStyle=`rgba(232,228,220,${a.a})`;ctx.fill();
+      a.x+=a.vx;a.y+=a.vy;
+      if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1;
+      const dx=pmx-a.x,dy=pmy-a.y,dm=Math.sqrt(dx*dx+dy*dy);
+      if(dm<180){a.vx+=dx/dm*.012;a.vy+=dy/dm*.012;}
+      const sp=Math.sqrt(a.vx*a.vx+a.vy*a.vy);if(sp>.7){a.vx=a.vx/sp*.7;a.vy=a.vy/sp*.7;}
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── SCROLL / SNAP ── */
+const sw=document.getElementById('sw');
+const panels=[...document.querySelectorAll('.panel')];
+const dots=[...document.querySelectorAll('.nd')];
+const pbar=document.getElementById('pbar');
+
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const idx=panels.indexOf(e.target);
+    if(idx>=0){
+      dots.forEach((d,i)=>d.classList.toggle('on',i===idx));
+      pbar.style.width=((idx/(panels.length-1))*100)+'%';
+    }
+    e.target.querySelectorAll('.rv0').forEach(el=>el.classList.add('in'));
+  });
+},{threshold:.45,root:sw});
+panels.forEach(p=>io.observe(p));
+
+// dot click
+dots.forEach(d=>{d.addEventListener('click',()=>panels[+d.dataset.i].scrollIntoView({behavior:'smooth',block:'start'}));});
+
+// nav link click
+document.querySelectorAll('[data-go]').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();panels[+a.dataset.go].scrollIntoView({behavior:'smooth',block:'start'});});
+});
+
+/* ── TILT ── */
+document.querySelectorAll('.tiltable').forEach(el=>{
+  el.addEventListener('mousemove',e=>{
+    const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    el.style.transform=`perspective(700px) rotateY(${x*8}deg) rotateX(${-y*5}deg)`;
+    el.style.transition='transform .04s';
+  });
+  el.addEventListener('mouseleave',()=>{el.style.transform='';el.style.transition='transform .5s ease';});
+});
+
+/* ── SOUND (Web Audio ambient) ── */
+let ac=null,gn=null,son=false;
+const stog=document.getElementById('sTog'),slbl=document.getElementById('sLbl');
+stog.addEventListener('click',()=>{
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    gn=ac.createGain();gn.gain.value=0;gn.connect(ac.destination);
+    [[55,.28],[110,.14],[82.4,.1],[220,.06],[440,.03]].forEach(([f,v])=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type=f<100?'sawtooth':'sine';o.frequency.value=f;g.gain.value=v;
+      o.connect(g);g.connect(gn);o.start();
+    });
+  }
+  son=!son;
+  gn.gain.cancelScheduledValues(ac.currentTime);
+  gn.gain.linearRampToValueAtTime(son?.055:0,ac.currentTime+1.5);
+  stog.classList.toggle('muted',!son);
+  slbl.textContent=son?'ON':'OFF';
+});
+
+/* ── TYPEWRITER in eyebrow ── */
+(()=>{
+  const el=document.querySelector('.hey');if(!el)return;
+  const msgs=['AI-Powered Digital Solutions · Bengaluru','Websites · Chatbots · Automations · Agents','15+ Projects · 100% Satisfaction Guaranteed'];
+  let ti=0,ci=0,del=false;
+  function tick(){
+    const t=msgs[ti];
+    if(!del){ci++;if(ci>=t.length){del=true;setTimeout(tick,2200);return;}}
+    else{ci--;if(ci<=0){del=false;ti=(ti+1)%msgs.length;setTimeout(tick,500);return;}}
+    el.textContent=t.slice(0,ci);
+    setTimeout(tick,del?35:65);
+  }
+  el.textContent=msgs[0];
+  setTimeout(tick,2500);
+})();
+
+/* ── COUNTER ANIM ── */
+document.querySelectorAll('.hsn[data-target]').forEach(el=>{
+  const io2=new IntersectionObserver(([e])=>{
+    if(!e.isIntersecting||el._done)return;el._done=true;
+    const tgt=+el.dataset.target,suf=el.dataset.suf||'';
+    let cur=0;
+    const step=Math.max(1,Math.ceil(tgt/50));
+    const tmr=setInterval(()=>{cur=Math.min(cur+step,tgt);el.textContent=cur+suf;if(cur>=tgt)clearInterval(tmr);},30);
+  },{threshold:.5});
+  io2.observe(el);
+});
+</script>
+</body>
+</html>
